@@ -1,1 +1,60 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>보험의 기준 AI</title><style>*{box-sizing:border-box}body{margin:0;background:#101010;color:#fff;font:16px/1.65 -apple-system,BlinkMacSystemFont,sans-serif}main{max-width:540px;margin:auto;padding:24px 20px 90px}header{display:flex;justify-content:space-between;align-items:center;font-weight:700}small,p{color:#aaa}h1{font-size:32px;line-height:1.35;letter-spacing:-1.5px;margin:35px 0 12px}h2{font-size:23px}button,input,textarea,select{font:inherit;border-radius:12px;padding:13px;border:1px solid #444}button{cursor:pointer;background:white;color:#111;font-weight:700}textarea,input,select{background:#222;color:white;width:100%;margin:6px 0}textarea{resize:vertical}section{display:none}section.active{display:block}.tile,label.choice{display:block;background:#222;padding:14px;border-radius:12px;margin:8px 0}.tile{width:100%;text-align:left;color:white;border:0}.choice input{width:auto;margin-right:10px;accent-color:white}.full{width:100%;margin:10px 0}nav{position:fixed;bottom:0;left:0;right:0;background:#181818;border-top:1px solid #333;display:flex;justify-content:center;padding:10px;gap:6px}nav button{background:transparent;color:#ddd;border:0;font-size:13px}.muted{font-size:12px;color:#aaa}.card{background:#222;padding:16px;border-radius:14px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #333;margin:24px 0}body{background:#fff;color:#142c49}main{max-width:620px}header{border-bottom:1px solid #e0e8f0;padding-bottom:16px;font-size:20px}header small{font-size:11px}small,p,.muted{color:#64748b}h1{margin:12px 0 20px;font-size:clamp(30px,7.8vw,44px)}h1 span{font-size:.78em}h2{letter-spacing:-.7px}button,input,textarea,select{border:1px solid #d6e0ec}button{background:#173c65;color:white}textarea,input,select{background:#f4f7fb;color:#142c49}textarea:focus,input:focus,select:focus{outline:2px solid #3975bb;outline-offset:2px}.tile,label.choice,.card{background:#f0f5fb;color:#142c49}.choice input{accent-color:#173c65}nav{background:#fff;border-top:1px solid #d6e0ec;padding-bottom:calc(10px + env(safe-area-inset-bottom))}nav button{color:#173c65}hr{border-color:#d6e0ec}.eyebrow{margin-top:32px;color:#3975bb;font-size:13px;font-weight:700}.intro{line-height:1.8}.trust{display:flex;justify-content:space-between;gap:5px;font-size:11px;color:#315f91;padding:12px 0;border-bottom:1px solid #d6e0ec}.promise{background:#173c65;color:white;padding:24px;border-radius:18px;margin:24px 0}.promise small,.promise p{color:#d0dced}.promise h2{font-size:29px;margin:12px 0}.promise h3{margin:0}.pledges{padding-left:22px;font-size:14px;line-height:2}.pledges li::marker{color:#3975bb}#quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}#quick .tile{margin:0;font-size:14px;min-height:85px}.muted{line-height:1.7}</style></head><body><main><header>보험의 기준 AI <small>DEMO 2.0</small></header><section id="home" class="active"><div class="eyebrow">보험 정보의 새로운 기준</div><h1>보험설계사에게<br>묻지 마세요.<br><span style="color:#3975bb">먼저 AI에게 물어보세요.</span></h1><p class="intro">보험회사의 기준이 아닌, 당신의 기준으로.<br>추측이 아닌 약관을 근거로 답변하는 서비스를 지향합니다.</p><textarea id="question" rows="3" placeholder="무엇이 궁금하신가요?"></textarea><button class="full" onclick="ask()">AI에게 무료로 질문하기 ↑</button><div id="answer" aria-live="polite"></div><div class="trust"><span>약관 기반 지향</span><span>소비자 중심</span><span>전화번호 불필요</span></div><h2>내 보험, 무엇이 궁금하세요?</h2><div id="quick"></div><button class="full" onclick="show('note')">나의 보험 상담 노트 작성하기</button><div class="promise"><small>OUR PROMISE</small><h2>가입하지 않아도<br>괜찮습니다.</h2><h3>제대로 알고 계시면 됩니다.</h3><p>좋은 보험을 추천하기 전에,<br>좋은 보험의 기준부터 알려드리겠습니다.</p></div><h2>고객과의 네 가지 약속</h2><ul class="pledges"><li>필요하지 않은 보험은 권하지 않겠습니다.</li><li>보험약관을 근거로 설명하겠습니다.</li><li>확인되지 않은 정보는 단정하지 않겠습니다.</li><li>고객의 동의 없는 상담은 진행하지 않겠습니다.</li></ul><p class="muted">회원가입 없이 체험 · 실제 AI가 아닌 예시 답변 · 개인정보 입력 금지</p></section><section id="note"><h2>나의 보험 상담 노트</h2><p>원하는 상담 내용을 모두 선택하세요.</p><div id="choices"></div><label>가장 중요한 부분<select id="priority"><option>보험금 확인</option><option>보험료 절감</option><option>충분한 보장</option><option>기존 보험 유지</option><option>잘 모르겠어요</option></select></label><label>추가 요청사항 (가상 내용만)<textarea id="memo" rows="4" placeholder="상담사에게 전달하고 싶은 내용"></textarea></label><label>희망 상담 방식<select id="method"><option>전화</option><option>채팅</option><option>대면</option></select></label><button class="full" onclick="preview()">상담 노트 확인하기</button></section><section id="review"><h2>설계사에게 전달할 내용</h2><div class="card" id="summary"></div><p>가상 상담 정보만 현재 페이지에 전달됩니다. 실제 개인정보는 수집하지 않습니다.</p><label class="choice"><input type="checkbox" id="consent">위 내용을 가상 설계사 화면에 전달하는 데 동의합니다.</label><button class="full" onclick="submitNote()">테스트 상담 신청</button><button class="tile" onclick="show('note')">수정하기</button></section><section id="done"><h2>테스트 상담 접수 완료</h2><p>가상 설계사 화면에서 상담 노트를 확인할 수 있습니다. 실제 알림은 발송되지 않습니다.</p><button class="full" onclick="show('partners')">설계사 화면 확인</button></section><section id="partners"><h2>PARTNERS</h2><p>설계사 전용 상담 관리 · 가상 화면</p><div id="leads"></div></section></main><nav><button onclick="show('home')">홈</button><button onclick="show('note')">상담 노트</button><button onclick="show('partners')">설계사 화면</button></nav><script>const $=id=>document.getElementById(id);const topics=['내 숨은 보험금은 얼마인지 알고 싶어요','청구하지 못한 보험금 확인','보험료 절감','부족한 보장 확인','불필요한 보험 확인','기존 보험 유지 또는 해지','암 보장 확인','가족 보험 점검','신규 보험 가입'];let leads=[],draft='';function show(id){document.querySelectorAll('section').forEach(x=>x.classList.toggle('active',x.id===id));window.scrollTo(0,0);if(id==='partners')render()}topics.forEach((t,i)=>{let l=document.createElement('label');l.className='choice';let c=document.createElement('input');c.type='checkbox';c.value=t;l.append(c,document.createTextNode(t));$('choices').append(l)});['내 숨은 보험금은 얼마일까?','1~5종과 1~7종 수술비 차이는?','보험료가 너무 비싸요','오래된 실비보험을 해지해도 될까요?'].forEach(t=>{let b=document.createElement('button');b.className='tile';b.textContent=t+'  ›';b.onclick=()=>{$('question').value=t;ask()};$('quick').append(b)});function ask(){let q=$('question').value.trim();if(!q){alert('질문을 입력해 주세요.');return;}let a='이 질문은 실제 AI 및 상품별 약관 연결 후 답변할 수 있습니다. 현재는 상담 노트에 질문을 남길 수 있습니다.';if(q.includes('숨은')||q.includes('미청구'))a='숨은 보험금은 보험계약 조회 및 지급 내역 확인이 필요합니다. 내보험찾아줌에서 미청구 보험금 등을 확인할 수 있으며, 병원 진료 후 아직 청구하지 않은 보험금은 별도 확인이 필요합니다.';else if(q.includes('수술')&&(q.includes('5종')||q.includes('7종')))a='급여·비급여 수술을 모두 보장하는 1~5종은 급여형 1~7종보다 보장 범위 측면에서 유리할 수 있습니다. 다만 일부 비관혈 시술은 1~7종이 유리할 수 있으므로 실제 약관과 가입금액을 비교해야 합니다.';else if(q.includes('보험료'))a='보험료가 적정한지는 기존 보장, 소득과 납입 여력을 함께 확인해야 합니다. 기존 보험을 무조건 해지하기보다 중복 보장과 유리한 특약을 먼저 확인하세요.';else if(q.includes('실비')||q.includes('실손'))a='오래된 실손보험은 자기부담금과 보장 조건이 유리할 수 있습니다. 갱신 보험료와 전환 조건을 비교하기 전 해지하지 않는 것이 좋습니다.';$('answer').className='card';$('answer').textContent='예시 답변 (실제 AI 아님)\n\n'+a;let b=document.createElement('button');b.className='full';b.textContent='이 질문을 상담 노트에 추가';b.onclick=()=>{$('memo').value+=($('memo').value?'\n':'')+q;show('note')};$('answer').append(b)}function preview(){let selected=[...$('choices').querySelectorAll('input:checked')].map(x=>x.value);if(!selected.length&&!$('memo').value.trim()){alert('상담 목적을 선택하거나 메모를 작성하세요.');return}draft='상담 목적: '+(selected.join(', ')||'직접 작성')+'\n우선순위: '+$('priority').value+'\n희망 방식: '+$('method').value+'\n고객 메모: '+($('memo').value||'없음');$('summary').textContent=draft;$('consent').checked=false;show('review')}function submitNote(){if(!$('consent').checked){alert('전달 동의가 필요합니다.');return}leads.unshift({text:draft,status:'신규 접수'});show('done')}function render(){$('leads').replaceChildren();if(!leads.length){$('leads').textContent='아직 접수된 가상 상담이 없습니다.';return}leads.forEach((l,i)=>{let d=document.createElement('div');d.className='card';d.textContent='가상 고객 '+(leads.length-i)+'\n\n'+l.text;let s=document.createElement('select');['신규 접수','연락 완료','상담 예약','상담 완료'].forEach(v=>{let o=document.createElement('option');o.textContent=v;s.append(o)});s.value=l.status;s.onchange=()=>l.status=s.value;d.append(s);$('leads').append(d)})}</script></body></html>
+<script>
+let asking = false;
+
+window.ask = async function () {
+  const q = document.getElementById("question").value.trim();
+  const answer = document.getElementById("answer");
+
+  if (!q || q.length > 1000) {
+    alert("질문을 1~1000자 이내로 입력해주세요.");
+    return;
+  }
+
+  if (asking) return;
+  asking = true;
+
+  answer.className = "card";
+  answer.textContent = "서버에 질문을 전달하고 있습니다...";
+
+  try {
+    const response = await fetch(
+      "https://boheom-ai-server.alscks7845.workers.dev/",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ question: q })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || typeof data.answer !== "string") {
+      throw new Error("서버 응답 오류");
+    }
+
+    answer.textContent =
+      "테스트 답변 (실제 AI 아님)\n\n" + data.answer;
+
+    const button = document.createElement("button");
+    button.className = "full";
+    button.textContent = "이 질문을 상담 노트에 추가";
+
+    button.onclick = function () {
+      const memo = document.getElementById("memo");
+      memo.value += (memo.value ? "\n" : "") + q;
+      show("note");
+    };
+
+    answer.appendChild(button);
+
+  } catch (error) {
+    answer.textContent =
+      "서버 연결에 실패했습니다. 잠시 후 다시 시도해주세요.";
+  } finally {
+    asking = false;
+  }
+};
+</script>
