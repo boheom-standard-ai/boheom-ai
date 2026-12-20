@@ -7,7 +7,7 @@
 .ai-consent-check input{width:auto;margin:5px 0 0;accent-color:#173c65;flex:none}
 .lookup-button{background:white;color:#173c65;border:1px solid #a9bfd5;margin-top:0}
 button:disabled{opacity:.55;cursor:wait}
-</style></head><body><main><header>보험의 기준 AI <small>BETA 7.2</small></header><section id="home" class="active"><div class="eyebrow">보험 정보의 새로운 기준</div><h1>보험설계사에게<br>묻지 마세요.<br><span style="color:#3975bb">먼저 AI에게 물어보세요.</span></h1><p class="intro">보험회사의 기준이 아닌, 당신의 기준으로.<br>추측이 아닌 약관을 근거로 답변하는 서비스를 지향합니다.</p><label for="question" class="question-label">보험 질문</label><textarea id="question" rows="3" maxlength="1000" placeholder="예: 오래된 실비보험인데 보험료가 너무 비싸요."></textarea>
+</style></head><body><main><header>보험의 기준 AI <small>BETA 7.4</small></header><section id="home" class="active"><div class="eyebrow">보험 정보의 새로운 기준</div><h1>보험설계사에게<br>묻지 마세요.<br><span style="color:#3975bb">먼저 AI에게 물어보세요.</span></h1><p class="intro">보험회사의 기준이 아닌, 당신의 기준으로.<br>추측이 아닌 약관을 근거로 답변하는 서비스를 지향합니다.</p><label for="question" class="question-label">보험 질문</label><textarea id="question" rows="3" maxlength="1000" placeholder="예: 오래된 실비보험인데 보험료가 너무 비싸요."></textarea>
 <div class="ai-consent-panel">
   <p class="ai-scope">상담 시험 운영: 실손보험 · 치아보험 · 장기요양보험(2026년 일부 자료)</p>
   <p>이름, 연락처, 주민등록번호, 증권번호, 실제 병력이나 진료기록 등 개인정보는 입력하지 마세요. 질문은 Cloudflare 서버에 전달되며, AI 상담 시 질문과 자료 목록이 Workers AI에 전달되어 관련 자료를 선택합니다.</p>
@@ -151,6 +151,18 @@ button:disabled{opacity:.55;cursor:wait}
     #answer .ltc-table th:not(:first-child) { text-align: center; }
     #answer .source-box strong { color: #173c65; display: block; margin-bottom: 3px; }
 
+    #answer .year-context {font-size:12px;color:#64748b;margin:0 0 12px}
+    #answer .answer-lead {font-size:18px;line-height:1.6;color:#173c65;font-weight:700;margin:8px 0 16px;letter-spacing:-.4px}
+    #answer .answer-hero {padding:20px 18px;background:#edf5fc;border:1px solid #d5e6f7;border-radius:16px;margin:10px 0 18px;color:#173c65}
+    #answer .hero-label {font-size:13px;font-weight:700;color:#416b95}
+    #answer .hero-value {display:block;font-size:clamp(26px,7vw,38px);line-height:1.25;letter-spacing:-1px;margin:8px 0}
+    #answer .hero-detail {font-size:14px;line-height:1.6}
+    #answer .fact-list {padding-left:20px;margin:10px 0 18px;color:#24364b;line-height:1.65;font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
+    #answer .fact-list li {margin:10px 0;padding-left:3px}
+    #answer .ltc-table td:not(:first-child) {white-space:normal}
+    #answer .ltc-table td {vertical-align:middle}
+    #answer .answer-title {margin-bottom:12px}
+    #answer .source-box {line-height:1.65}
     #answer button.full {
       margin-top: 16px;
     }
@@ -250,6 +262,105 @@ button:disabled{opacity:.55;cursor:wait}
     return true;
   }
 
+  // 검토된 원문 형식과 일치할 때만 숫자와 조건을 구조화한다.
+  function answerHero(root, label, value, detail) {
+    const card = make("div", "answer-hero", "");
+    card.append(make("div", "hero-label", label), make("strong", "hero-value", value));
+    if (detail) card.append(make("div", "hero-detail", detail));
+    root.append(card);
+  }
+  function factList(root, items) {
+    const list = make("ul", "fact-list", "");
+    for (const item of items) list.append(make("li", "", item));
+    root.append(list);
+  }
+  function answerTable(root, headers, rows) {
+    const wrap = make("div", "ltc-table-wrap", "");
+    const table = make("table", "ltc-table", "");
+    table.setAttribute("aria-label", headers.join(" 및 "));
+    const head = table.createTHead().insertRow();
+    for (const label of headers) { const th = make("th", "", label); th.scope = "col"; head.append(th); }
+    const body = table.createTBody();
+    for (const row of rows) {
+      const tr = body.insertRow();
+      for (const value of row) tr.append(make("td", "", value));
+    }
+    wrap.append(table); root.append(wrap);
+  }
+  const won = n => Number(n).toLocaleString("ko-KR") + "원";
+  function renderPublicFact(root, code, text, question) {
+    let m;
+    if (code === "LTC-2026-003" && text === "65세 이상 또는 법정 노인성 질병이 있는 65세 미만인 사람 중 6개월 이상 혼자 일상생활을 수행하기 어렵다고 인정된 사람이 대상이다.") {
+      root.append(make("p","answer-lead","혼자 일상생활을 하기 어려운 분이라면 장기요양 인정을 받을 수 있어요."));
+      factList(root, ["65세 이상인 분, 또는 법에서 정한 노인성 질병이 있는 65세 미만인 분이에요.", "6개월 이상 혼자 일상생활을 하기 어렵다고 인정되어야 해요.", "신청한다고 등급이 바로 확정되는 것은 아니에요."]);
+      return true;
+    }
+    if (code === "LTC-2026-004" && (m = text.match(/^인정점수 1등급 (\d+)점 이상, 2등급 (\d+)점 이상 (\d+)점 미만, 3등급 (\d+)점 이상 (\d+)점 미만, 4등급 (\d+)점 이상 (\d+)점 미만이다\. 5등급은 해당 치매 환자 중 (\d+)점 이상 (\d+)점 미만, 인지지원등급은 해당 치매 환자 중 (\d+)점 미만이다\.$/))) {
+      root.append(make("p","answer-lead","일상생활에 얼마나 도움이 필요한지 평가해서 등급을 정해요."));
+      answerTable(root, ["등급","인정점수"], [
+        ["1등급",m[1]+"점 이상"],["2등급",m[2]+"점 이상 ~ "+m[3]+"점 미만"],
+        ["3등급",m[4]+"점 이상 ~ "+m[5]+"점 미만"],["4등급",m[6]+"점 이상 ~ "+m[7]+"점 미만"],
+        ["5등급 (치매 요건)",m[8]+"점 이상 ~ "+m[9]+"점 미만"],["인지지원등급 (치매 요건)",m[10]+"점 미만"]
+      ]);
+      root.append(make("p","answer-notice","5등급과 인지지원등급은 점수 외에 해당 치매 요건도 충족해야 해요."));
+      return true;
+    }
+    if (code === "LTC-2026-005" && text === "1~2등급은 재가 또는 시설급여를 이용할 수 있다. 3~5등급은 원칙적으로 재가급여 대상이며 급여종류 변경 신청 후 시설급여를 인정받아 이용할 수 있다. 등급별 인정 사유가 다르다.") {
+      root.append(make("p","answer-lead","3~5등급이어도 조건에 따라 요양원 시설급여를 이용할 수 있어요."));
+      answerTable(root, ["등급","이용 가능한 급여"], [["1~2등급","재가 또는 시설"],["3~5등급","원칙적으로 재가"]]);
+      factList(root, ["3~5등급은 급여종류 변경을 신청하고 시설급여를 인정받아야 해요.", "인정 사유는 등급마다 달라요."]);
+      return true;
+    }
+    if (code === "LTC-2026-006" && (m=text.match(/^복지용구 연간 한도액은 공단부담금과 본인부담금을 합하여 (\d+)만원이다\. 최초 인정유효기간 개시일부터 매 1년간 적용하며 초과 비용은 본인이 부담한다\.$/))) {
+      answerHero(root,"복지용구 이용 한도","연 "+m[1]+"만 원","공단 지원금과 내가 내는 비용을 합친 한도예요.");
+      factList(root,["통장에 입금되는 현금이 아니라 복지용구를 이용할 수 있는 한도예요.","처음 장기요양 인정이 시작된 날부터 1년씩 계산해요.","한도를 넘는 금액은 직접 부담해야 해요."]);
+      return true;
+    }
+    if (code === "LTC-2026-007" && (m=text.match(/^특별현금급여 가족요양비는 2026년 월 (\d+)원이다\. 섬과 벽지 거주 등 정해진 사유로 장기요양기관 급여 이용이 어렵다고 인정되고 가족 등으로부터 돌봄을 받는 대상자에게 지급한다\. 지급 신청과 인정이 필요하다\.$/))) {
+      answerHero(root,"특별현금급여 가족요양비","월 "+won(m[1]),"정해진 조건을 충족하고 인정받은 경우예요.");
+      factList(root,["섬이나 벽지에 사는 등 정해진 사유로 장기요양기관 서비스 이용이 어렵고, 가족 등에게 돌봄을 받는 분이 대상이에요.","신청하고 지급 대상자로 인정받아야 해요.","가족요양보호사의 임금과는 다른 제도예요."]);
+      return true;
+    }
+    if (code === "LTC-2026-008" && (m=text.match(/^인정 유효기간 이후에도 급여를 계속 이용하려면 유효기간 종료 (\d+)일 전부터 (\d+)일 전까지 갱신 신청해야 한다\. 기간 내 신청하지 않아 유효기간이 종료되면 급여를 계속 이용할 수 없다\.$/))) {
+      answerHero(root,"장기요양 갱신 신청 기간","만료 "+m[1]+"~"+m[2]+"일 전","장기요양인정서에 적힌 만료일을 확인해 보세요.");
+      factList(root,["이 기간에 갱신 신청을 해야 해요.","기간 안에 신청하지 않아 인정 유효기간이 끝나면 급여를 계속 이용할 수 없어요."]);
+      return true;
+    }
+    if (code === "LTC-2026-009" && (m=text.match(/^2026년 방문당 급여비용은 30분 이상 (\d+)원, 60분 이상 (\d+)원, 90분 이상 (\d+)원, 120분 이상 (\d+)원, 150분 이상 (\d+)원, 180분 이상 (\d+)원, 210분 이상 (\d+)원, 240분 이상 (\d+)원이다\. 이용시간 및 횟수 제한과 가산 조건이 적용된다\.$/))) {
+      const durations=[30,60,90,120,150,180,210,240];
+      const asks=[...new Set([...question.matchAll(/(?<!\d)(\d+)\s*분/g)].map(x=>Number(x[1])))];
+      if (asks.length===1 && durations.includes(asks[0])) {
+        answerHero(root,"방문요양 "+asks[0]+"분 이상 · 방문당 기본 급여비용",won(m[durations.indexOf(asks[0])+1]),"전체 급여비용이에요. 실제로 내가 내는 돈과는 달라요.");
+      } else {
+        root.append(make("p","answer-lead","방문요양 비용은 이용 시간에 따라 달라져요."));
+      }
+      answerTable(root,["방문 시간","기본 급여비용"],durations.map((n,i)=>[n+"분 이상",won(m[i+1])]));
+      factList(root,["실제 본인부담금이나 요양보호사 임금과는 달라요.","이용 시간·횟수 제한과 가산 조건이 적용돼요."]);
+      return true;
+    }
+    return false;
+  }
+  function renderPublicMissing(root, data, question) {
+    const year = question.match(/20\d{2}\s*년/);
+    const messages = {
+      no_matching_public_route: "지금은 "+(year ? year[0]+" 질문에" : "이 질문에")+" 딱 맞는 확인 자료를 찾지 못했어요.",
+      ambiguous_or_mixed_topic: "한 번에 한 가지씩 확인하면 더 정확하게 안내해 드릴 수 있어요.",
+      no_unique_reviewed_evidence: "관련 정보는 있지만, 아직 정확한 답변에 필요한 문서 확인이 끝나지 않았어요.",
+      unsupported_or_mixed_topic: "궁금하신 내용은 현재 확인된 자료만으로 정확히 계산하거나 판단하기 어려워요."
+    };
+    root.append(make("p","answer-lead",messages[data.reason] || "아직 이 질문에 정확하게 답할 만큼 확인된 자료가 충분하지 않아요."));
+    root.append(make("p","answer-body","질문에 맞는 자료를 확인할 수 있도록, 적용 연도와 궁금한 항목을 하나씩 알려주세요."));
+    root.append(make("p","answer-notice","확인되지 않은 금액을 추측해서 안내하지 않을게요."));
+  }
+  function addReadableParagraph(root, text) {
+    const parts=text.split(/(?<=[.!?。])\s+(?=[가-힣0-9A-Za-z])/);
+    if (parts.length > 1 && text.length > 75 && !text.includes("\n")) {
+      factList(root, parts);
+    } else {
+      root.append(make("div","answer-body",text));
+    }
+  }
+
   window.ask = async function (kind = "ai") {
     const q = document
       .getElementById("question")
@@ -271,7 +382,7 @@ button:disabled{opacity:.55;cursor:wait}
       return;
     }
     if (useAI && !document.getElementById("aiConsent").checked) {
-      root.textContent = "위의 AI 이용 안내를 확인하고 동의 항목에 체크해주세요.";
+      root.textContent = "위의 AI 이용 안내를 읽어보신 뒤 동의 항목에 체크해 주세요.";
       document.getElementById("aiConsent").focus();
       return;
     }
@@ -311,6 +422,7 @@ button:disabled{opacity:.55;cursor:wait}
         data.ai_role === "document-lookup" &&
         data.verification_status === "reviewed_document" &&
         typeof data.source === "string" && data.source.trim() !== "";
+      const publicMissing = data.matched === false && data.ai_role === "document-lookup";
       const ltcRate = documentLookup && data.knowledge_code === "LTC-2026-002";
       const ltcLimit = documentLookup && data.knowledge_code === "LTC-2026-001";
 
@@ -332,7 +444,7 @@ button:disabled{opacity:.55;cursor:wait}
         make(
           "h3",
           "answer-title",
-          data.title || "보험 지식은행 안내"
+          publicMissing ? "아직 정확한 답을 찾지 못했어요" : data.title || "보험 지식은행 안내"
         )
       );
 
@@ -357,7 +469,8 @@ button:disabled{opacity:.55;cursor:wait}
       let cardsAdded = false;
       let sourceAdded = false;
 
-      sections.forEach(section => {
+      if (publicMissing) renderPublicMissing(root, data, q);
+      else sections.forEach(section => {
         const text = section.trim();
 
         if (text === "상품설명서 참고용 조회 결과") {
@@ -392,6 +505,11 @@ button:disabled{opacity:.55;cursor:wait}
           return;
         }
 
+        if (documentLookup && /^20\d{2}년 (안내 자료 )?기준입니다\.$/.test(text)) {
+          root.append(make("div", "year-context", text.slice(0,5)+" 안내 자료 기준"));
+          return;
+        }
+        if (documentLookup && renderPublicFact(root, data.knowledge_code, text, q)) return;
         if (ltcRate && addLtcRateTable(root, text)) return;
         if (ltcLimit && addLtcAmount(root, text)) return;
 
@@ -405,9 +523,7 @@ button:disabled{opacity:.55;cursor:wait}
           return;
         }
 
-        root.append(
-          make("div", "answer-body", text)
-        );
+        addReadableParagraph(root, text);
       });
 
       if (documentLookup && !sourceAdded) {
@@ -418,7 +534,7 @@ button:disabled{opacity:.55;cursor:wait}
         root.append(sourceBox);
       }
 
-      if (data.mode === "ai-consult" && !data.matched) {
+      if (data.mode === "ai-consult" && !data.matched && !publicMissing) {
         const alt = make("button", "full lookup-button", "기존 보험 자료 조회하기");
         alt.onclick = () => window.ask("lookup");
         root.appendChild(alt);
@@ -440,7 +556,7 @@ button:disabled{opacity:.55;cursor:wait}
 
     } catch (error) {
       root.textContent =
-        "서버 연결에 실패했어요. 잠시 후 다시 시도해주세요.";
+        "지금은 연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.";
     } finally {
       busy = false;
       controls.forEach(button => button.disabled = false);
