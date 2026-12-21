@@ -290,6 +290,24 @@ button:disabled{opacity:.55;cursor:wait}
   const won = n => Number(n).toLocaleString("ko-KR") + "원";
   function renderPublicFact(root, code, text, question) {
     let m;
+    // 8.2.2: only transform the reviewed combined response; never recompute amounts.
+    if (code === "LTC-2026-COMBINED") {
+      m = text.match(/^2026년 기준 ((?:[1-5]등급|인지지원등급))의 기본 재가급여 월 한도액은 ([0-9,]+원)이에요\.$/);
+      if (m) {
+        answerHero(root, m[1]+" · 기본 재가급여 월 한도", m[2], "돌봄 서비스를 이용할 수 있는 한도이며 현금 지급액이 아니에요.");
+        return true;
+      }
+      m = text.match(/^월 한도액을 모두 이용했다고 가정한 급여 본인부담금 예시예요\.\n일반 대상\(15%\): 약 ([0-9,]+원)\n40% 감경 대상\(9%\): 약 ([0-9,]+원)\n60% 감경 대상\(6%\): 약 ([0-9,]+원)\n국민기초생활보장법에 따른 의료급여 수급자: 급여 본인부담 면제$/);
+      if (m) {
+        root.append(make("p","answer-lead","월 한도를 모두 이용했다면?"));
+        root.append(make("p","year-context","급여 본인부담금 예시 · 실제 이용금액과 감경 자격에 따라 달라져요."));
+        answerTable(root, ["대상","부담률","예상 부담금"], [
+          ["일반","15%","약 "+m[1]],["40% 감경","9%","약 "+m[2]],["60% 감경","6%","약 "+m[3]],
+          ["기초생활보장법상 의료급여 수급자","면제","급여 본인부담 면제"]
+        ]);
+        return true;
+      }
+    }
     if (code === "LTC-2026-003" && text === "65세 이상 또는 법정 노인성 질병이 있는 65세 미만인 사람 중 6개월 이상 혼자 일상생활을 수행하기 어렵다고 인정된 사람이 대상이다.") {
       root.append(make("p","answer-lead","혼자 일상생활을 하기 어려운 분이라면 장기요양 인정을 받을 수 있어요."));
       factList(root, ["65세 이상인 분, 또는 법에서 정한 노인성 질병이 있는 65세 미만인 분이에요.", "6개월 이상 혼자 일상생활을 하기 어렵다고 인정되어야 해요.", "신청한다고 등급이 바로 확정되는 것은 아니에요."]);
