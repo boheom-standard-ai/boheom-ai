@@ -340,7 +340,17 @@ button:disabled{opacity:.55;cursor:wait}
     }
     return false;
   }
+  function sf2019MissingAnswer(data) {
+    const reasons = new Set(["sf2019_needs_details", "sf2019_mixed", "sf2019_not_reviewed", "sf2019_invalid_review"]);
+    return data.matched === false && data.ai_role === "document-lookup" &&
+      reasons.has(data.reason) && typeof data.answer === "string" && data.answer.trim().length > 0;
+  }
   function renderPublicMissing(root, data, question) {
+    if (sf2019MissingAnswer(data)) {
+      root.append(make("p","answer-body",data.answer.trim()));
+      root.append(make("p","answer-notice","확인되지 않은 금액을 추측해서 안내하지 않을게요."));
+      return;
+    }
     const year = question.match(/20\d{2}\s*년/);
     const messages = {
       no_matching_public_route: "지금은 "+(year ? year[0]+" 질문에" : "이 질문에")+" 딱 맞는 확인 자료를 찾지 못했어요.",
@@ -444,7 +454,7 @@ button:disabled{opacity:.55;cursor:wait}
         make(
           "h3",
           "answer-title",
-          publicMissing ? "아직 정확한 답을 찾지 못했어요" : data.title || "보험 지식은행 안내"
+          publicMissing ? (sf2019MissingAnswer(data) ? "삼성화재 약관 · 추가 확인 안내" : "아직 정확한 답을 찾지 못했어요") : data.title || "보험 지식은행 안내"
         )
       );
 
